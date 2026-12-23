@@ -12,6 +12,7 @@
   html,
   body {
     height: 100%;
+    overflow: hidden;
     background-color: var(--background-color);
     color: var(--foreground-color);
     font-family:
