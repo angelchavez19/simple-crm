@@ -1,0 +1,362 @@
+<section class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <div class="flex items-center gap-3">
+        <h1 class="text-2xl font-bold tracking-tight text-white">Clientes</h1>
+        <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
+          4 resultados
+        </span>
+      </div>
+      <p class="mt-1 text-sm text-slate-400">
+        Administra tu cartera de clientes, filtra por estado del embudo y ordena los resultados.
+      </p>
+    </div>
+
+    <a
+      routerLink="/clients/new"
+      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white transition-colors"
+    >
+      <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Nuevo cliente
+    </a>
+  </div>
+
+  <!-- Filters, Search & Sort Bar (TODO: conectar con FormControls + combineLatest / RxJS) -->
+  <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-4">
+    <div class="flex flex-col md:flex-row gap-3">
+      <!-- Search input -->
+      <div class="relative flex-1">
+        <svg
+          class="size-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input
+          type="search"
+          placeholder="Buscar por nombre, correo o empresa..."
+          aria-label="Buscar clientes"
+          class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors"
+        />
+      </div>
+
+      <!-- Sort controls -->
+      <div class="flex items-center gap-2">
+        <label for="sort-by" class="text-xs font-medium text-slate-400 whitespace-nowrap">
+          Ordenar por:
+        </label>
+        <select
+          id="sort-by"
+          class="px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+        >
+          <option value="name">Nombre</option>
+          <option value="date">Fecha</option>
+          <option value="status">Estado</option>
+        </select>
+
+        <button
+          type="button"
+          title="Cambiar dirección (Asc / Desc)"
+          aria-label="Cambiar orden ascendente o descendente"
+          class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
+        >
+          <svg class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
+      <span class="text-xs font-medium text-slate-500 mr-1">Estado:</span>
+
+      <button
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 hover:border-sky-500/40 hover:text-sky-400 transition-colors cursor-pointer"
+      >
+        Lead
+      </button>
+      <button
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 hover:border-amber-500/40 hover:text-amber-400 transition-colors cursor-pointer"
+      >
+        Contactado
+      </button>
+      <button
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 hover:border-violet-500/40 hover:text-violet-400 transition-colors cursor-pointer"
+      >
+        Negociación
+      </button>
+      <button
+        type="button"
+        class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 hover:border-emerald-500/40 hover:text-emerald-400 transition-colors cursor-pointer"
+      >
+        Cerrado
+      </button>
+
+      <button
+        type="button"
+        class="ml-auto text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+      >
+        Limpiar filtros
+      </button>
+    </div>
+  </div>
+
+  <!-- Clients Table -->
+  <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
+          <tr>
+            <th class="px-6 py-3.5 font-medium">Cliente</th>
+            <th class="px-6 py-3.5 font-medium">Empresa</th>
+            <th class="px-6 py-3.5 font-medium">Teléfono</th>
+            <th class="px-6 py-3.5 font-medium">Estado</th>
+            <th class="px-6 py-3.5 font-medium">Oportunidad</th>
+            <th class="px-6 py-3.5 font-medium">Fecha</th>
+            <th class="px-6 py-3.5 font-medium text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <!-- TODO: reemplazar filas estáticas por @for (client of clients$ | async; track client.id) -->
+        <tbody class="divide-y divide-slate-800/80">
+          <!-- Row 1: Negociación -->
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="size-9 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  AT
+                </div>
+                <div class="min-w-0">
+                  <a routerLink="/clients/1" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
+                    Ana Torres
+                  </a>
+                  <p class="text-xs text-slate-500 truncate">ana.torres&#64;novatech.io</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-slate-300">NovaTech</td>
+            <td class="px-6 py-4 text-slate-400 text-xs">+51 987 654 321</td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-400 ring-1 ring-inset ring-violet-500/30">
+                Negociación
+              </span>
+            </td>
+            <td class="px-6 py-4 font-medium text-slate-200">$12,500</td>
+            <td class="px-6 py-4 text-xs text-slate-400">20 Dic 2026</td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-end gap-2">
+                <a
+                  routerLink="/clients/1"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+                >
+                  Ver
+                </a>
+                <a
+                  routerLink="/clients/1/edit"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Row 2: Contactado -->
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="size-9 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  CM
+                </div>
+                <div class="min-w-0">
+                  <a routerLink="/clients/2" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
+                    Carlos Méndez
+                  </a>
+                  <p class="text-xs text-slate-500 truncate">carlos&#64;datapulse.co</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-slate-300">DataPulse</td>
+            <td class="px-6 py-4 text-slate-400 text-xs">+51 945 112 890</td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30">
+                Contactado
+              </span>
+            </td>
+            <td class="px-6 py-4 font-medium text-slate-200">$8,400</td>
+            <td class="px-6 py-4 text-xs text-slate-400">18 Dic 2026</td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-end gap-2">
+                <a
+                  routerLink="/clients/2"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+                >
+                  Ver
+                </a>
+                <a
+                  routerLink="/clients/2/edit"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Row 3: Cerrado -->
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="size-9 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  SR
+                </div>
+                <div class="min-w-0">
+                  <a routerLink="/clients/3" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
+                    Sofía Ramírez
+                  </a>
+                  <p class="text-xs text-slate-500 truncate">sofia&#64;cloudbit.dev</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-slate-300">CloudBit</td>
+            <td class="px-6 py-4 text-slate-400 text-xs">+51 912 334 556</td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30">
+                Cerrado
+              </span>
+            </td>
+            <td class="px-6 py-4 font-medium text-slate-200">$6,200</td>
+            <td class="px-6 py-4 text-xs text-slate-400">15 Dic 2026</td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-end gap-2">
+                <a
+                  routerLink="/clients/3"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+                >
+                  Ver
+                </a>
+                <a
+                  routerLink="/clients/3/edit"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Row 4: Lead -->
+          <tr class="hover:bg-slate-800/40 transition-colors">
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="size-9 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  DV
+                </div>
+                <div class="min-w-0">
+                  <a routerLink="/clients/4" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
+                    Diego Vargas
+                  </a>
+                  <p class="text-xs text-slate-500 truncate">diego.vargas&#64;fincore.pe</p>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4 text-slate-300">FinCore</td>
+            <td class="px-6 py-4 text-slate-400 text-xs">+51 998 765 432</td>
+            <td class="px-6 py-4">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30">
+                Lead
+              </span>
+            </td>
+            <td class="px-6 py-4 font-medium text-slate-200">$4,900</td>
+            <td class="px-6 py-4 text-xs text-slate-400">12 Dic 2026</td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-end gap-2">
+                <a
+                  routerLink="/clients/4"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+                >
+                  Ver
+                </a>
+                <a
+                  routerLink="/clients/4/edit"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
+                >
+                  Editar
+                </a>
+                <button
+                  type="button"
+                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer Skeleton -->
+    <div class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex items-center justify-between text-xs text-slate-400">
+      <span>Mostrando 1–4 de 4 clientes</span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-md border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
+          disabled
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-md border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
+          disabled
+        >
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!--
+    TODO: Estado vacío sugerido para @empty
+    <div class="rounded-xl border border-dashed border-slate-800 bg-slate-900/40 p-12 text-center">
+      <p class="text-sm font-medium text-slate-300">No se encontraron clientes</p>
+      <p class="mt-1 text-xs text-slate-500">Prueba ajustando la búsqueda o los filtros seleccionados.</p>
+    </div>
+  -->
+</section>
