@@ -1,0 +1,18 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --background-color: #333;
+  --foreground-color: #fff;
+  --primary-color: #305;
+  --error-color: #f00;
+  --success-color: #0f0;
+}
+
+body {
+  background-color: var(--background-color);
+  color: var(--foreground-color);
+}
