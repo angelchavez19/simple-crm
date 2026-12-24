@@ -5,7 +5,7 @@
       <div class="flex items-center gap-3">
         <h1 class="text-2xl font-bold tracking-tight text-white">Clientes</h1>
         <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700">
-          4 resultados
+          {{ results }} resultados
         </span>
       </div>
       <p class="mt-1 text-sm text-slate-400">
@@ -135,30 +135,59 @@
 
         <!-- TODO: reemplazar filas estáticas por @for (client of clients$ | async; track client.id) -->
         <tbody class="divide-y divide-slate-800/80">
-          <!-- Row 1: Negociación -->
+          @for (client of clients; track client.id) {
           <tr class="hover:bg-slate-800/40 transition-colors">
             <td class="px-6 py-4">
               <div class="flex items-center gap-3">
+                @if (client.status === 'Negociación') {
                 <div class="size-9 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
-                  AT
+                  {{ client.name | initials }}
                 </div>
+                } @else if (client.status === 'Contactado') {
+                <div class="size-9 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  {{ client.name | initials }}
+                </div>
+                } @else if (client.status === 'Cerrado') {
+                <div class="size-9 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  {{ client.name | initials }}
+                </div>
+                } @else if (client.status === 'Lead') {
+                <div class="size-9 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
+                  {{ client.name | initials }}
+                </div>
+                }
+
                 <div class="min-w-0">
                   <a routerLink="/clients/1" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
-                    Ana Torres
+                    {{ client.name }}
                   </a>
-                  <p class="text-xs text-slate-500 truncate">ana.torres&#64;novatech.io</p>
+                  <p class="text-xs text-slate-500 truncate">{{ client.email }}</p>
                 </div>
               </div>
             </td>
-            <td class="px-6 py-4 text-slate-300">NovaTech</td>
-            <td class="px-6 py-4 text-slate-400 text-xs">+51 987 654 321</td>
+            <td class="px-6 py-4 text-slate-300">{{ client.company }}</td>
+            <td class="px-6 py-4 text-slate-400 text-xs">{{ client.phone }}</td>
             <td class="px-6 py-4">
+              @if (client.status === 'Negociación') {
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-400 ring-1 ring-inset ring-violet-500/30">
                 Negociación
               </span>
+              } @else if (client.status === 'Contactado') {
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30">
+                Contactado
+              </span>
+              } @else if (client.status === 'Cerrado') {
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30">
+                Cerrado
+              </span>
+              } @else if (client.status === 'Lead') {
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30">
+                Lead
+              </span>
+              }
             </td>
-            <td class="px-6 py-4 font-medium text-slate-200">$12,500</td>
-            <td class="px-6 py-4 text-xs text-slate-400">20 Dic 2026</td>
+            <td class="px-6 py-4 font-medium text-slate-200">{{ client.oportunityValue | currency }}</td>
+            <td class="px-6 py-4 text-xs text-slate-400">{{ client.createdAt | date }}</td>
             <td class="px-6 py-4">
               <div class="flex items-center justify-end gap-2">
                 <a
@@ -182,150 +211,7 @@
               </div>
             </td>
           </tr>
-
-          <!-- Row 2: Contactado -->
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div class="size-9 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
-                  CM
-                </div>
-                <div class="min-w-0">
-                  <a routerLink="/clients/2" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
-                    Carlos Méndez
-                  </a>
-                  <p class="text-xs text-slate-500 truncate">carlos&#64;datapulse.co</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-slate-300">DataPulse</td>
-            <td class="px-6 py-4 text-slate-400 text-xs">+51 945 112 890</td>
-            <td class="px-6 py-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30">
-                Contactado
-              </span>
-            </td>
-            <td class="px-6 py-4 font-medium text-slate-200">$8,400</td>
-            <td class="px-6 py-4 text-xs text-slate-400">18 Dic 2026</td>
-            <td class="px-6 py-4">
-              <div class="flex items-center justify-end gap-2">
-                <a
-                  routerLink="/clients/2"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
-                >
-                  Ver
-                </a>
-                <a
-                  routerLink="/clients/2/edit"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
-                >
-                  Editar
-                </a>
-                <button
-                  type="button"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Row 3: Cerrado -->
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div class="size-9 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
-                  SR
-                </div>
-                <div class="min-w-0">
-                  <a routerLink="/clients/3" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
-                    Sofía Ramírez
-                  </a>
-                  <p class="text-xs text-slate-500 truncate">sofia&#64;cloudbit.dev</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-slate-300">CloudBit</td>
-            <td class="px-6 py-4 text-slate-400 text-xs">+51 912 334 556</td>
-            <td class="px-6 py-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30">
-                Cerrado
-              </span>
-            </td>
-            <td class="px-6 py-4 font-medium text-slate-200">$6,200</td>
-            <td class="px-6 py-4 text-xs text-slate-400">15 Dic 2026</td>
-            <td class="px-6 py-4">
-              <div class="flex items-center justify-end gap-2">
-                <a
-                  routerLink="/clients/3"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
-                >
-                  Ver
-                </a>
-                <a
-                  routerLink="/clients/3/edit"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
-                >
-                  Editar
-                </a>
-                <button
-                  type="button"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- Row 4: Lead -->
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="px-6 py-4">
-              <div class="flex items-center gap-3">
-                <div class="size-9 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 flex items-center justify-center text-xs font-semibold shrink-0">
-                  DV
-                </div>
-                <div class="min-w-0">
-                  <a routerLink="/clients/4" class="font-medium text-slate-100 hover:text-indigo-400 transition-colors">
-                    Diego Vargas
-                  </a>
-                  <p class="text-xs text-slate-500 truncate">diego.vargas&#64;fincore.pe</p>
-                </div>
-              </div>
-            </td>
-            <td class="px-6 py-4 text-slate-300">FinCore</td>
-            <td class="px-6 py-4 text-slate-400 text-xs">+51 998 765 432</td>
-            <td class="px-6 py-4">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30">
-                Lead
-              </span>
-            </td>
-            <td class="px-6 py-4 font-medium text-slate-200">$4,900</td>
-            <td class="px-6 py-4 text-xs text-slate-400">12 Dic 2026</td>
-            <td class="px-6 py-4">
-              <div class="flex items-center justify-end gap-2">
-                <a
-                  routerLink="/clients/4"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
-                >
-                  Ver
-                </a>
-                <a
-                  routerLink="/clients/4/edit"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
-                >
-                  Editar
-                </a>
-                <button
-                  type="button"
-                  class="px-2.5 py-1 rounded-md text-xs font-medium text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
-                >
-                  Eliminar
-                </button>
-              </div>
-            </td>
-          </tr>
+          }
         </tbody>
       </table>
     </div>
