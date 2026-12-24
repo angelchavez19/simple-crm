@@ -1,5 +1,37 @@
 @use 'tailwindcss';
 
+@theme {
+  --font-sans:
+    'JetBrainsMono Nerd Font',
+    'JetBrainsMono NF',
+    'JetBrains Mono',
+    'FiraCode Nerd Font',
+    'CaskaydiaCove Nerd Font',
+    'Hack Nerd Font',
+    'MesloLGS NF',
+    'Symbols Nerd Font',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+  --font-mono:
+    'JetBrainsMono Nerd Font Mono',
+    'JetBrainsMono Nerd Font',
+    'JetBrainsMono NF',
+    'JetBrains Mono',
+    'FiraCode Nerd Font Mono',
+    'Hack Nerd Font Mono',
+    'Symbols Nerd Font Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    monospace;
+}
+
 :root {
   color-scheme: dark;
   --background-color: #090d16;
@@ -16,14 +48,7 @@
     overflow: hidden;
     background-color: var(--background-color);
     color: var(--foreground-color);
-    font-family:
-      'Inter',
-      system-ui,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      Roboto,
-      sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
 
