@@ -12,9 +12,18 @@ import type {
 @Injectable()
 export class LocalStorageClientAdapter implements ClientRepository {
   private readonly key = 'crm.clients';
+  private readonly delayMs = 350;
 
   constructor() {
     this.initializeData();
+  }
+
+  private delay(): Promise<void> {
+    if (this.delayMs <= 0) {
+      return Promise.resolve();
+    }
+
+    return new Promise((resolve) => setTimeout(resolve, this.delayMs));
   }
 
   private getData(): Client[] {
@@ -102,15 +111,18 @@ export class LocalStorageClientAdapter implements ClientRepository {
   }
 
   async findById(id: string): Promise<Client | null> {
+    await this.delay();
     return this.getData().find((client) => client.id === id) ?? null;
   }
 
   async findByEmail(email: string): Promise<Client | null> {
+    await this.delay();
     const normalized = email.trim().toLowerCase();
     return this.getData().find((client) => client.email.toLowerCase() === normalized) ?? null;
   }
 
   async findAll(filters?: ClientFilterDto): Promise<PaginatedResult<Client>> {
+    await this.delay();
     const filtered = this.applyFilters(this.getData(), filters);
     const sorted = this.applySort(filtered, filters);
     const total = sorted.length;
@@ -138,14 +150,17 @@ export class LocalStorageClientAdapter implements ClientRepository {
   }
 
   async exists(id: string): Promise<boolean> {
-    return (await this.findById(id)) !== null;
+    await this.delay();
+    return this.getData().some((client) => client.id === id);
   }
 
   async count(filters?: ClientFilterDto): Promise<number> {
+    await this.delay();
     return this.applyFilters(this.getData(), filters).length;
   }
 
   async create(data: CreateClientDto): Promise<Client> {
+    await this.delay();
     const clients = this.getData();
     const newClient: Client = {
       ...data,
@@ -159,6 +174,7 @@ export class LocalStorageClientAdapter implements ClientRepository {
   }
 
   async update(id: string, data: UpdateClientDTO): Promise<Client> {
+    await this.delay();
     const clients = this.getData();
     const index = clients.findIndex((client) => client.id === id);
 
@@ -180,6 +196,7 @@ export class LocalStorageClientAdapter implements ClientRepository {
   }
 
   async delete(id: string): Promise<void> {
+    await this.delay();
     const clients = this.getData();
     const remaining = clients.filter((client) => client.id !== id);
 
@@ -189,6 +206,7 @@ export class LocalStorageClientAdapter implements ClientRepository {
   }
 
   async deleteMany(ids: string[]): Promise<void> {
+    await this.delay();
     if (ids.length === 0) {
       return;
     }
