@@ -1,15 +1,23 @@
 @if (paginatedClients | async; as result) {
 <section class="space-y-6">
+  @let isLoading = (loading | async) ?? false;
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
     <div>
       <div class="flex items-center gap-3">
         <h1 class="text-2xl font-bold tracking-tight text-white">Clientes</h1>
+        @if (isLoading) {
+        <span
+          class="h-6 w-24 rounded-full bg-slate-800 border border-slate-700 animate-pulse"
+          aria-hidden="true"
+        ></span>
+        } @else {
         <span
           class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700"
         >
           {{ result.total }} resultados
         </span>
+        }
       </div>
       <p class="mt-1 text-sm text-slate-400">
         Administra tu cartera de clientes, filtra por estado del embudo y ordena los resultados.
@@ -129,7 +137,80 @@
     </div>
   </div>
 
-  @if (result.items.length !== 0) {
+  @if (isLoading) {
+  <!-- Clients Table Skeleton -->
+  <div
+    class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden"
+    role="status"
+    aria-label="Cargando clientes"
+  >
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead
+          class="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800"
+        >
+          <tr>
+            <th class="px-6 py-3.5 font-medium" scope="col">Cliente</th>
+            <th class="px-6 py-3.5 font-medium" scope="col">Empresa</th>
+            <th class="px-6 py-3.5 font-medium" scope="col">Teléfono</th>
+            <th class="px-6 py-3.5 font-medium" scope="col">Estado</th>
+            <th class="px-6 py-3.5 font-medium" scope="col">Oportunidad</th>
+            <th class="px-6 py-3.5 font-medium" scope="col">Fecha</th>
+            <th class="px-6 py-3.5 font-medium text-right" scope="col">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-800/80 animate-pulse">
+          @for (row of skeletonRows; track row) {
+          <tr>
+            <td class="px-6 py-4">
+              <div class="flex items-center gap-3">
+                <div class="size-9 rounded-full bg-slate-800 shrink-0"></div>
+                <div class="space-y-2">
+                  <div class="h-3.5 w-32 rounded bg-slate-800"></div>
+                  <div class="h-2.5 w-44 rounded bg-slate-800/70"></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="h-3.5 w-28 rounded bg-slate-800"></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="h-3 w-24 rounded bg-slate-800/80"></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="h-5 w-20 rounded-full bg-slate-800"></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="h-3.5 w-16 rounded bg-slate-800"></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="h-3 w-20 rounded bg-slate-800/80"></div>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex items-center justify-end gap-2">
+                <div class="h-6 w-11 rounded-md bg-slate-800"></div>
+                <div class="h-6 w-14 rounded-md bg-slate-800"></div>
+                <div class="h-6 w-16 rounded-md bg-slate-800"></div>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex items-center justify-between animate-pulse"
+    >
+      <div class="h-3.5 w-44 rounded bg-slate-800"></div>
+      <div class="flex items-center gap-2">
+        <div class="h-7 w-20 rounded-md bg-slate-800"></div>
+        <div class="h-7 w-20 rounded-md bg-slate-800"></div>
+      </div>
+    </div>
+  </div>
+  } @else if (result.items.length !== 0) {
   <!-- Clients Table -->
   <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
     <div class="overflow-x-auto">
@@ -174,12 +255,7 @@
             <td class="px-6 py-4 text-slate-300">{{ client.company }}</td>
             <td class="px-6 py-4 text-slate-400 text-xs">{{ client.phone }}</td>
             <td class="px-6 py-4">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset"
-                [class]="statusStyles[client.status].badge"
-              >
-                {{ client.status }}
-              </span>
+              <app-status-badge [status]="client.status" />
             </td>
             <td class="px-6 py-4 font-medium text-slate-200">
               {{ client.oportunityValue | currency:'USD':'symbol':'1.0-0' }}

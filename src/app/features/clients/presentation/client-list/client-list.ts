@@ -3,25 +3,30 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Observable } from 'rxjs';
 import type { Client, ClientStatus } from '@/app/features/clients/models/client.model';
+import { StatusBadge } from '@/app/shared/components/status-badge/status-badge';
 import { InitialsPipe } from '@/app/shared/pipes/initials.pipe';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
 import { ClientService } from '../../services/clients.services';
 
 @Component({
   selector: 'crm-client-list',
-  imports: [AsyncPipe, CurrencyPipe, DatePipe, InitialsPipe, RouterLink],
+  imports: [AsyncPipe, CurrencyPipe, DatePipe, InitialsPipe, RouterLink, StatusBadge],
   templateUrl: './client-list.html',
   styleUrl: './client-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientListPage {
   paginatedClients: Observable<PaginatedResult<Client>>;
+  loading: Observable<boolean>;
 
   clientService = inject(ClientService);
 
   constructor() {
     this.paginatedClients = this.clientService.paginatedClients$;
+    this.loading = this.clientService.loading$;
   }
+
+  readonly skeletonRows = [1, 2, 3, 4, 5, 6];
 
   readonly statusStyles: Record<ClientStatus, { avatar: string; badge: string; pill: string }> = {
     Lead: {
