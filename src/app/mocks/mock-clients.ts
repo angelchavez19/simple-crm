@@ -1,4 +1,4 @@
-import type { Client } from '../models/client.model.ts';
+import type { Client } from '../features/clients/models/client.model.js';
 
 export const mockClients: Client[] = [
   {
@@ -44,7 +44,8 @@ export const mockClients: Client[] = [
       {
         id: 'note-002',
         title: 'Reunión inicial',
-        content: 'Se realizó una videollamada para conocer sus necesidades. Interesada en automatización de procesos.',
+        content:
+          'Se realizó una videollamada para conocer sus necesidades. Interesada en automatización de procesos.',
         createdAt: '2026-11-06T09:00:00Z',
       },
     ],
@@ -73,7 +74,8 @@ export const mockClients: Client[] = [
       {
         id: 'note-003',
         title: 'Propuesta enviada',
-        content: 'Se envió una propuesta comercial. El cliente solicitó revisar las condiciones de pago.',
+        content:
+          'Se envió una propuesta comercial. El cliente solicitó revisar las condiciones de pago.',
         createdAt: '2026-11-20T15:30:00Z',
       },
       {
@@ -108,7 +110,8 @@ export const mockClients: Client[] = [
       {
         id: 'note-005',
         title: 'Contrato firmado',
-        content: 'Cliente confirmó la contratación del servicio. Se coordinará el inicio del proyecto.',
+        content:
+          'Cliente confirmó la contratación del servicio. Se coordinará el inicio del proyecto.',
         createdAt: '2026-11-15T12:00:00Z',
       },
     ],
@@ -297,7 +300,8 @@ export const mockClients: Client[] = [
       {
         id: 'note-010',
         title: 'Demo del producto',
-        content: 'Se realizó una demostración. El cliente solicitó funcionalidades adicionales para reportes.',
+        content:
+          'Se realizó una demostración. El cliente solicitó funcionalidades adicionales para reportes.',
         createdAt: '2026-11-25T09:30:00Z',
       },
     ],
@@ -463,7 +467,8 @@ export const mockClients: Client[] = [
       {
         id: 'note-015',
         title: 'Primera reunión',
-        content: 'Se identificó la necesidad de implementar un sistema de mantenimiento preventivo.',
+        content:
+          'Se identificó la necesidad de implementar un sistema de mantenimiento preventivo.',
         createdAt: '2026-10-30T09:15:00Z',
       },
     ],

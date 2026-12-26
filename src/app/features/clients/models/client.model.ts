@@ -1,6 +1,6 @@
-export type ClientStatus = 'Lead' | 'Contactado' | 'Negociación' | 'Cerrado'
+export type ClientStatus = 'Lead' | 'Contactado' | 'Negociación' | 'Cerrado';
 
-export type ClientSource = 'Web' | 'Linkedin' | 'Referido' | 'Otro'
+export type ClientSource = 'Web' | 'Linkedin' | 'Referido' | 'Otro';
 
 export interface ClientNote {
   id: string;
@@ -15,7 +15,7 @@ export interface ClientOpportunity {
   value: number;
   status: ClientStatus;
   expectedCloseDate?: string;
-  probability?: number
+  probability?: number;
 }
 
 export interface Client {
