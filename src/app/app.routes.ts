@@ -8,28 +8,35 @@ export const routes: Routes = [
   },
   {
     path: 'dashboard',
-    loadComponent: () =>
-      import('./features/dashboard/dashboard').then((m) => m.DashboardPage),
+    loadComponent: () => import('./features/dashboard/dashboard').then((m) => m.DashboardPage),
   },
   {
     path: 'clients',
     loadComponent: () =>
-      import('./features/clients/client-list/client-list').then((m) => m.ClientListPage),
+      import('./features/clients/presentation/client-list/client-list').then(
+        (m) => m.ClientListPage,
+      ),
   },
   {
     path: 'clients/new',
     loadComponent: () =>
-      import('./features/clients/client-form/client-form').then((m) => m.ClientFormPage),
+      import('./features/clients/presentation/client-form/client-form').then(
+        (m) => m.ClientFormPage,
+      ),
   },
   {
     path: 'clients/:id',
     loadComponent: () =>
-      import('./features/clients/client-detail/client-detail').then((m) => m.ClientDetailPage),
+      import('./features/clients/presentation/client-detail/client-detail').then(
+        (m) => m.ClientDetailPage,
+      ),
   },
   {
     path: 'clients/:id/edit',
     loadComponent: () =>
-      import('./features/clients/client-form/client-form').then((m) => m.ClientFormPage),
+      import('./features/clients/presentation/client-form/client-form').then(
+        (m) => m.ClientFormPage,
+      ),
   },
   {
     path: '**',

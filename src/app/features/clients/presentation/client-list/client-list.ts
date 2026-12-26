@@ -1,22 +1,29 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { AsyncPipe, CurrencyPipe, DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CurrencyPipe, DatePipe } from '@angular/common';
-
-import { InitialsPipe } from '@/core/pipes/initials.pipe';
-import { ClientStatus } from '@/core/models/client.model';
-import { mockClients } from '@/core/data/mock-clients';
+import type { Observable } from 'rxjs';
+import type { Client, ClientStatus } from '@/app/features/clients/models/client.model';
+import { InitialsPipe } from '@/app/shared/pipes/initials.pipe';
+import type { PaginatedResult } from '@/app/shared/types/paginated-result';
+import { ClientService } from '../../services/clients.services';
 
 @Component({
   selector: 'crm-client-list',
-  imports: [CurrencyPipe, DatePipe, InitialsPipe, RouterLink],
+  imports: [AsyncPipe, CurrencyPipe, DatePipe, InitialsPipe, RouterLink],
   templateUrl: './client-list.html',
   styleUrl: './client-list.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientListPage {
-  clients = mockClients;
+  paginatedClients: Observable<PaginatedResult<Client>>;
 
-  readonly statusStyles: Record<ClientStatus, { avatar: string; badge: string; pill: string; }> = {
+  clientService = inject(ClientService);
+
+  constructor() {
+    this.paginatedClients = this.clientService.paginatedClients$;
+  }
+
+  readonly statusStyles: Record<ClientStatus, { avatar: string; badge: string; pill: string }> = {
     Lead: {
       avatar: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
       badge: 'bg-sky-500/15 text-sky-400 ring-sky-500/30',
@@ -39,5 +46,5 @@ export class ClientListPage {
     },
   };
 
-  readonly statuses: ClientStatus[] = ['Lead', 'Contactado', 'Negociación', 'Cerrado']
+  readonly statuses: ClientStatus[] = ['Lead', 'Contactado', 'Negociación', 'Cerrado'];
 }
