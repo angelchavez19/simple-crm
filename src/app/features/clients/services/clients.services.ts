@@ -16,15 +16,22 @@ const INITIAL_STATE: PaginatedResult<Client> = {
 export class ClientService {
   private readonly repository = inject(CLIENT_REPOSITORY);
   private readonly data = new BehaviorSubject<PaginatedResult<Client>>(INITIAL_STATE);
+  private readonly loading = new BehaviorSubject<boolean>(true);
 
   readonly paginatedClients$: Observable<PaginatedResult<Client>> = this.data.asObservable();
+  readonly loading$: Observable<boolean> = this.loading.asObservable();
 
   constructor() {
     void this.loadClients();
   }
 
   async loadClients(filters?: ClientFilterDto): Promise<void> {
-    const result = await this.repository.findAll(filters);
-    this.data.next(result);
+    this.loading.next(true);
+    try {
+      const result = await this.repository.findAll(filters);
+      this.data.next(result);
+    } finally {
+      this.loading.next(false);
+    }
   }
 }
