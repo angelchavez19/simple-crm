@@ -20,7 +20,7 @@
         }
       </div>
       <p class="mt-1 text-sm text-slate-400">
-        Administra tu cartera de clientes, filtra por estado del embudo y ordena los resultados.
+        Administra tu cartera de clientes, filtra por estado u origen y ordena los resultados.
       </p>
     </div>
 
@@ -42,9 +42,9 @@
     </a>
   </div>
 
-  <!-- Filters, Search & Sort Bar (TODO: conectar con FormControls + combineLatest / RxJS) -->
+  <!-- Filters, Search & Sort Bar -->
   <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-4">
-    <div class="flex flex-col md:flex-row gap-3">
+    <div class="flex flex-col lg:flex-row gap-3">
       <!-- Search input -->
       <div class="relative flex-1">
         <svg
@@ -63,19 +63,47 @@
         </svg>
         <input
           type="search"
-          placeholder="Buscar por nombre, correo o empresa..."
+          [formControl]="searchControl"
+          placeholder="Buscar por nombre, correo o teléfono..."
           aria-label="Buscar clientes"
+          class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors"
+        >
+      </div>
+
+      <!-- Company filter input -->
+      <div class="relative lg:w-64">
+        <svg
+          class="size-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1m4 0h1M9 13h1m4 0h1M9 17h6"
+          />
+        </svg>
+        <input
+          type="search"
+          [formControl]="companyControl"
+          placeholder="Filtrar por empresa..."
+          aria-label="Filtrar por empresa"
           class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-colors"
         >
       </div>
 
       <!-- Sort controls -->
       <div class="flex items-center gap-2">
+        @let sortDir = (sortDir$ | async) ?? 'desc';
         <label for="sort-by" class="text-xs font-medium text-slate-400 whitespace-nowrap">
           Ordenar por:
         </label>
         <select
           id="sort-by"
+          [formControl]="sortByControl"
           class="px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
         >
           <option value="name">Nombre</option>
@@ -85,12 +113,22 @@
 
         <button
           type="button"
-          title="Cambiar dirección (Asc / Desc)"
-          aria-label="Cambiar orden ascendente o descendente"
-          class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
+          [title]="
+            sortDir === 'asc'
+              ? 'Orden ascendente (clic para descendente)'
+              : 'Orden descendente (clic para ascendente)'
+          "
+          [attr.aria-label]="
+            sortDir === 'asc'
+              ? 'Orden ascendente, cambiar a descendente'
+              : 'Orden descendente, cambiar a ascendente'
+          "
+          class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-medium text-slate-300 hover:text-white hover:border-slate-700 transition-colors cursor-pointer"
+          (click)="switchSortDir()"
         >
+          @if (sortDir === 'asc') {
           <svg
-            class="size-4"
+            class="size-4 text-indigo-400"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -103,37 +141,107 @@
               d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
             />
           </svg>
+          <span>Asc</span>
+          } @else {
+          <svg
+            class="size-4 text-indigo-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M3 4h13M3 8h9m-9 4h9m5-4v12m0 0l-4-4m4 4l4-4"
+            />
+          </svg>
+          <span>Desc</span>
+          }
         </button>
       </div>
     </div>
 
-    <!-- Status Filter Pills -->
-    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-slate-800/80">
-      <span class="text-xs font-medium text-slate-500 mr-1">Estado:</span>
+    <!-- Status & Source Filter Pills -->
+    <div class="space-y-3 pt-3 border-t border-slate-800/80">
+      <div class="flex flex-wrap items-center gap-2">
+        @let selectedStatuses = (statusFilter$ | async) ?? [];
+        <span class="text-xs font-medium text-slate-500 mr-1 w-12">Estado:</span>
 
-      <button
-        type="button"
-        class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white transition-colors cursor-pointer"
-      >
-        Todos
-      </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer"
+          [class]="
+            selectedStatuses.length === 0
+              ? 'bg-indigo-600 border-indigo-500 text-white font-semibold'
+              : 'bg-slate-950 border-slate-800 text-slate-300 font-medium hover:border-slate-700 hover:text-white'
+          "
+          [attr.aria-pressed]="selectedStatuses.length === 0"
+          (click)="updateStatus('ALL')"
+        >
+          Todos
+        </button>
 
-      @for (status of statuses; track status) {
-      <button
-        type="button"
-        class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-950 border border-slate-800 text-slate-300 transition-colors cursor-pointer"
-        [class]="statusStyles[status].pill"
-      >
-        {{ status }}
-      </button>
-      }
+        @for (status of statuses; track status) {
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer"
+          [class]="
+            selectedStatuses.includes(status)
+              ? statusStyles[status].activePill
+              : statusStyles[status].pill
+          "
+          [attr.aria-pressed]="selectedStatuses.includes(status)"
+          (click)="updateStatus(status)"
+        >
+          {{ status }}
+        </button>
+        }
 
-      <button
-        type="button"
-        class="ml-auto text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
-      >
-        Limpiar filtros
-      </button>
+        <button
+          type="button"
+          class="ml-auto text-xs text-slate-500 hover:text-slate-300 transition-colors cursor-pointer"
+          (click)="clearFilters()"
+        >
+          Limpiar filtros
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        @let selectedSources = (sourceFilter$ | async) ?? [];
+        <span class="text-xs font-medium text-slate-500 mr-1 w-12">Origen:</span>
+
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer"
+          [class]="
+            selectedSources.length === 0
+              ? 'bg-indigo-600 border-indigo-500 text-white font-semibold'
+              : 'bg-slate-950 border-slate-800 text-slate-300 font-medium hover:border-slate-700 hover:text-white'
+          "
+          [attr.aria-pressed]="selectedSources.length === 0"
+          (click)="updateSource('ALL')"
+        >
+          Todos
+        </button>
+
+        @for (source of sources; track source) {
+        <button
+          type="button"
+          class="px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer"
+          [class]="
+            selectedSources.includes(source)
+              ? 'bg-indigo-500/15 border-indigo-500/50 text-indigo-300 font-semibold'
+              : 'bg-slate-950 border-slate-800 text-slate-300 font-medium hover:border-indigo-500/40 hover:text-indigo-300'
+          "
+          [attr.aria-pressed]="selectedSources.includes(source)"
+          (click)="updateSource(source)"
+        >
+          {{ source }}
+        </button>
+        }
+      </div>
     </div>
   </div>
 
@@ -204,9 +312,10 @@
       class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex items-center justify-between animate-pulse"
     >
       <div class="h-3.5 w-44 rounded bg-slate-800"></div>
-      <div class="flex items-center gap-2">
-        <div class="h-7 w-20 rounded-md bg-slate-800"></div>
-        <div class="h-7 w-20 rounded-md bg-slate-800"></div>
+      <div class="flex items-center gap-3">
+        <div class="h-7 w-24 rounded-md bg-slate-800"></div>
+        <div class="h-7 w-8 rounded-md bg-slate-800"></div>
+        <div class="h-7 w-8 rounded-md bg-slate-800"></div>
       </div>
     </div>
   </div>
@@ -292,9 +401,9 @@
       </table>
     </div>
 
-    <!-- Pagination Footer Skeleton -->
+    <!-- Pagination & Limit Footer -->
     <div
-      class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex items-center justify-between text-xs text-slate-400"
+      class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400"
     >
       <span>
         Mostrando {{ (result.page - 1) * result.limit + 1 }}–{{
@@ -302,21 +411,67 @@
         }}
         de {{ result.total }} clientes
       </span>
-      <div class="flex items-center gap-2">
-        <button
-          type="button"
-          class="px-3 py-1.5 rounded-md border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
-          disabled
-        >
-          Anterior
-        </button>
-        <button
-          type="button"
-          class="px-3 py-1.5 rounded-md border border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
-          disabled
-        >
-          Siguiente
-        </button>
+
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-2">
+          <label for="page-limit" class="text-slate-400 whitespace-nowrap">Filas:</label>
+          <select
+            id="page-limit"
+            [formControl]="limitControl"
+            class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+          >
+            @for (size of pageSizeOptions; track size) {
+            <option [ngValue]="size">{{ size }}</option>
+            }
+          </select>
+        </div>
+
+        <span class="text-slate-400">
+          Página <span class="font-medium text-slate-200">{{ result.page }}</span> de
+          <span class="font-medium text-slate-200">{{ result.totalPages }}</span>
+        </span>
+
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            title="Página anterior"
+            aria-label="Página anterior"
+            class="p-1.5 rounded-md border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900 disabled:hover:text-slate-200"
+            [disabled]="result.page <= 1"
+            (click)="previousPage(result.page)"
+          >
+            <svg
+              class="size-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            title="Página siguiente"
+            aria-label="Página siguiente"
+            class="p-1.5 rounded-md border border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-900 disabled:hover:text-slate-200"
+            [disabled]="result.page >= result.totalPages"
+            (click)="nextPage(result.page, result.totalPages)"
+          >
+            <svg
+              class="size-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
     </div>
   </div>
