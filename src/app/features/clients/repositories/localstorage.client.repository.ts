@@ -1,13 +1,20 @@
 import { Injectable } from '@angular/core';
 import { mockClients } from '@/app/mocks/mock-clients';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
-import type { Client } from '../models/client.model';
+import type { Client, ClientStatus } from '../models/client.model';
 import type {
   ClientFilterDto,
   ClientRepository,
   CreateClientDto,
   UpdateClientDTO,
 } from './client.repository';
+
+const STATUS_ORDER: Record<ClientStatus, number> = {
+  Lead: 0,
+  Contactado: 1,
+  Negociación: 2,
+  Cerrado: 3,
+};
 
 @Injectable()
 export class LocalStorageClientAdapter implements ClientRepository {
@@ -100,6 +107,10 @@ export class LocalStorageClientAdapter implements ClientRepository {
     sorted.sort((a, b) => {
       if (filters.sortBy === 'name') {
         return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }) * direction;
+      }
+
+      if (filters.sortBy === 'status') {
+        return (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) * direction;
       }
 
       const dateA = Date.parse(a.createdAt) || 0;

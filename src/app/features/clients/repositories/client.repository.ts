@@ -5,7 +5,7 @@ import type { Client, ClientSource, ClientStatus } from '../models/client.model'
 export type CreateClientDto = Omit<Client, 'id'>;
 export type UpdateClientDTO = Partial<CreateClientDto>;
 
-export type ClientSortBy = 'name' | 'createdAt' | 'updatedAt';
+export type ClientSortBy = 'name' | 'date' | 'status';
 
 export type SortDirection = 'asc' | 'desc';
 
