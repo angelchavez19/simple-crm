@@ -1,5 +1,14 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, type Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  defer,
+  from,
+  type Observable,
+  shareReplay,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
 import type { Client } from '@/app/features/clients/models/client.model';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
 import { CLIENT_REPOSITORY, type ClientFilterDto } from '../repositories/client.repository';
@@ -12,26 +21,56 @@ const INITIAL_STATE: PaginatedResult<Client> = {
   totalPages: 0,
 };
 
+export const DEFAULT_CLIENT_FILTERS: Required<
+  Pick<
+    ClientFilterDto,
+    'page' | 'limit' | 'sortBy' | 'sortDirection' | 'search' | 'company' | 'status' | 'source'
+  >
+> = {
+  page: 1,
+  limit: 10,
+  sortBy: 'date',
+  sortDirection: 'desc',
+  search: '',
+  company: '',
+  status: [],
+  source: [],
+};
+
 @Injectable({ providedIn: 'root' })
 export class ClientService {
   private readonly repository = inject(CLIENT_REPOSITORY);
-  private readonly data = new BehaviorSubject<PaginatedResult<Client>>(INITIAL_STATE);
   private readonly loading = new BehaviorSubject<boolean>(true);
+  private readonly filters = new BehaviorSubject<ClientFilterDto>({ ...DEFAULT_CLIENT_FILTERS });
 
-  readonly paginatedClients$: Observable<PaginatedResult<Client>> = this.data.asObservable();
   readonly loading$: Observable<boolean> = this.loading.asObservable();
+  readonly filters$: Observable<ClientFilterDto> = this.filters.asObservable();
 
-  constructor() {
-    void this.loadClients();
+  readonly paginatedClients$: Observable<PaginatedResult<Client>> = this.filters.pipe(
+    switchMap((filters) =>
+      defer(() => {
+        this.loading.next(true);
+        return from(this.repository.findAll(filters));
+      }).pipe(
+        tap({
+          next: () => this.loading.next(false),
+          error: () => this.loading.next(false),
+        }),
+      ),
+    ),
+    startWith(INITIAL_STATE),
+    shareReplay(1),
+  );
+
+  get currentFilters(): ClientFilterDto {
+    return this.filters.value;
   }
 
-  async loadClients(filters?: ClientFilterDto): Promise<void> {
-    this.loading.next(true);
-    try {
-      const result = await this.repository.findAll(filters);
-      this.data.next(result);
-    } finally {
-      this.loading.next(false);
-    }
+  updateFilters(partial: Partial<ClientFilterDto>): void {
+    this.filters.next({ ...this.filters.value, page: 1, ...partial });
+  }
+
+  resetFilters(): void {
+    this.filters.next({ ...DEFAULT_CLIENT_FILTERS });
   }
 }
