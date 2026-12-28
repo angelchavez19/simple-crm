@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!package-lock.json", "!pnpm-lock.yaml", "!.angular"]
+    "includes": ["**", "!pnpm-lock.yaml", "!.angular"]
   },
   "formatter": {
     "enabled": true,
