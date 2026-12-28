@@ -1,9 +1,10 @@
-import { Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import type { ClientStatus } from '@/app/features/clients/models/client.model';
 
 @Component({
   selector: 'app-status-badge',
   imports: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
   <span
     class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ring-1 ring-inset"
