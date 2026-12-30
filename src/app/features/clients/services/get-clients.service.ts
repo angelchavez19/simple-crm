@@ -73,4 +73,8 @@ export class GetClientsService {
   resetFilters(): void {
     this.filters.next({ ...DEFAULT_CLIENT_FILTERS });
   }
+
+  refresh(): void {
+    this.filters.next({ ...this.filters.value });
+  }
 }
