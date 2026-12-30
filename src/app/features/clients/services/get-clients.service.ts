@@ -38,7 +38,7 @@ export const DEFAULT_CLIENT_FILTERS: Required<
 };
 
 @Injectable({ providedIn: 'root' })
-export class ClientService {
+export class GetClientsService {
   private readonly repository = inject(CLIENT_REPOSITORY);
   private readonly loading = new BehaviorSubject<boolean>(true);
   private readonly filters = new BehaviorSubject<ClientFilterDto>({ ...DEFAULT_CLIENT_FILTERS });

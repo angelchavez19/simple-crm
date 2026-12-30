@@ -13,7 +13,7 @@ import { StatusBadge } from '@/app/shared/components/status-badge/status-badge';
 import { InitialsPipe } from '@/app/shared/pipes/initials.pipe';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
 import type { ClientSortBy, SortDirection } from '../../repositories/client.repository';
-import { ClientService, DEFAULT_CLIENT_FILTERS } from '../../services/clients.services';
+import { DEFAULT_CLIENT_FILTERS, GetClientsService } from '../../services/get-clients.service';
 
 @Component({
   selector: 'crm-client-list',
@@ -31,7 +31,7 @@ import { ClientService, DEFAULT_CLIENT_FILTERS } from '../../services/clients.se
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ClientListPage {
-  private readonly clientService = inject(ClientService);
+  private readonly clientService = inject(GetClientsService);
 
   readonly paginatedClients: Observable<PaginatedResult<Client>> =
     this.clientService.paginatedClients$;
