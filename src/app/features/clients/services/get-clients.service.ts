@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import {
   BehaviorSubject,
+  combineLatest,
   defer,
   from,
   type Observable,
@@ -9,6 +10,7 @@ import {
   switchMap,
   tap,
 } from 'rxjs';
+import { StorageModeService } from '@/app/core/services/storage-mode.service';
 import type { Client } from '@/app/features/clients/models/client.model';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
 import { CLIENT_REPOSITORY, type ClientFilterDto } from '../repositories/client.repository';
@@ -40,14 +42,18 @@ export const DEFAULT_CLIENT_FILTERS: Required<
 @Injectable({ providedIn: 'root' })
 export class GetClientsService {
   private readonly repository = inject(CLIENT_REPOSITORY);
+  private readonly storageMode = inject(StorageModeService);
   private readonly loading = new BehaviorSubject<boolean>(true);
   private readonly filters = new BehaviorSubject<ClientFilterDto>({ ...DEFAULT_CLIENT_FILTERS });
 
   readonly loading$: Observable<boolean> = this.loading.asObservable();
   readonly filters$: Observable<ClientFilterDto> = this.filters.asObservable();
 
-  readonly paginatedClients$: Observable<PaginatedResult<Client>> = this.filters.pipe(
-    switchMap((filters) =>
+  readonly paginatedClients$: Observable<PaginatedResult<Client>> = combineLatest([
+    this.filters,
+    this.storageMode.mode$,
+  ]).pipe(
+    switchMap(([filters]) =>
       defer(() => {
         this.loading.next(true);
         return from(this.repository.findAll(filters));
