@@ -96,7 +96,7 @@
       </div>
 
       <!-- Sort controls -->
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         @let sortDir = (sortDir$ | async) ?? 'desc';
         <label for="sort-by" class="text-xs font-medium text-slate-400 whitespace-nowrap">
           Ordenar por:
@@ -104,7 +104,7 @@
         <select
           id="sort-by"
           [formControl]="sortByControl"
-          class="px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
+          class="flex-1 sm:flex-none px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-800 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500"
         >
           <option value="name">Nombre</option>
           <option value="date">Fecha</option>
@@ -246,9 +246,36 @@
   </div>
 
   @if (isLoading) {
-  <!-- Clients Table Skeleton -->
+  <!-- Mobile Cards Skeleton -->
+  <div class="md:hidden space-y-3 animate-pulse" role="status" aria-label="Cargando clientes">
+    @for (row of skeletonRows; track row) {
+    <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="size-10 rounded-full bg-slate-800 shrink-0"></div>
+          <div class="space-y-2">
+            <div class="h-3.5 w-32 rounded bg-slate-800"></div>
+            <div class="h-2.5 w-40 rounded bg-slate-800/70"></div>
+          </div>
+        </div>
+        <div class="h-5 w-20 rounded-full bg-slate-800"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+        <div class="h-8 rounded bg-slate-800/60"></div>
+        <div class="h-8 rounded bg-slate-800/60"></div>
+      </div>
+      <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
+        <div class="h-8 rounded-md bg-slate-800"></div>
+        <div class="h-8 rounded-md bg-slate-800"></div>
+        <div class="h-8 rounded-md bg-slate-800"></div>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Desktop Table Skeleton -->
   <div
-    class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden"
+    class="hidden md:block rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden"
     role="status"
     aria-label="Cargando clientes"
   >
@@ -320,9 +347,83 @@
     </div>
   </div>
   } @else if (result.items.length !== 0) {
-  <!-- Clients Table -->
+  <!-- Clients List Container -->
   <div class="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
-    <div class="overflow-x-auto">
+    <!-- Mobile Card View (< md) -->
+    <div class="md:hidden divide-y divide-slate-800/80">
+      @for (client of result.items; track client.id) {
+      <article class="p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div
+              class="size-10 rounded-full border flex items-center justify-center text-xs font-semibold shrink-0"
+              [class]="statusStyles[client.status].avatar"
+            >
+              {{ client.name | initials }}
+            </div>
+            <div class="min-w-0">
+              <a
+                [routerLink]="['/clients', client.id]"
+                class="font-medium text-sm text-slate-100 hover:text-indigo-400 transition-colors block truncate"
+              >
+                {{ client.name }}
+              </a>
+              <p class="text-xs text-slate-500 truncate">{{ client.email }}</p>
+            </div>
+          </div>
+          <div class="shrink-0">
+            <app-status-badge [status]="client.status" />
+          </div>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs pt-2 border-t border-slate-800/60">
+          <div class="min-w-0">
+            <dt class="text-slate-500">Empresa</dt>
+            <dd class="text-slate-300 font-medium truncate mt-0.5">{{ client.company }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-slate-500">Oportunidad</dt>
+            <dd class="text-slate-200 font-semibold mt-0.5">
+              {{ client.oportunityValue | currency:'USD':'symbol':'1.0-0' }}
+            </dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-slate-500">Teléfono</dt>
+            <dd class="text-slate-400 truncate mt-0.5">{{ client.phone }}</dd>
+          </div>
+          <div class="min-w-0">
+            <dt class="text-slate-500">Fecha</dt>
+            <dd class="text-slate-400 mt-0.5">{{ client.createdAt | date:'dd MMM yyyy' }}</dd>
+          </div>
+        </dl>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/60">
+          <a
+            [routerLink]="['/clients', client.id]"
+            class="px-2.5 py-2 rounded-md text-xs font-medium text-center text-slate-300 bg-slate-800 hover:bg-slate-700 transition-colors"
+          >
+            Ver
+          </a>
+          <a
+            [routerLink]="['/clients', client.id, 'edit']"
+            class="px-2.5 py-2 rounded-md text-xs font-medium text-center text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/20 transition-colors"
+          >
+            Editar
+          </a>
+          <button
+            type="button"
+            class="px-2.5 py-2 rounded-md text-xs font-medium text-center text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 transition-colors cursor-pointer"
+            [attr.aria-label]="'Eliminar a ' + client.name"
+          >
+            Eliminar
+          </button>
+        </div>
+      </article>
+      }
+    </div>
+
+    <!-- Desktop Table View (md+) -->
+    <div class="hidden md:block overflow-x-auto">
       <table class="w-full text-left text-sm">
         <thead
           class="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800"
@@ -403,7 +504,7 @@
 
     <!-- Pagination & Limit Footer -->
     <div
-      class="px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400"
+      class="px-4 sm:px-6 py-3.5 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 text-xs text-slate-400"
     >
       <span>
         Mostrando {{ (result.page - 1) * result.limit + 1 }}–{{
@@ -412,7 +513,7 @@
         de {{ result.total }} clientes
       </span>
 
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4">
         <div class="flex items-center gap-2">
           <label for="page-limit" class="text-slate-400 whitespace-nowrap">Filas:</label>
           <select
