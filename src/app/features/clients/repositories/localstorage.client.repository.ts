@@ -1,22 +1,20 @@
 import { Injectable } from '@angular/core';
 import { mockClients } from '@/app/mocks/mock-clients';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
-import type { Client, ClientNote, ClientOpportunity, ClientStatus } from '../models/client.model';
+import type { Client } from '../models/client.model';
 import type {
   ClientFilterDto,
   ClientRepository,
   CreateClientDto,
-  CreateClientNoteDto,
-  CreateClientOpportunityDto,
   UpdateClientDTO,
 } from './client.repository';
-
-const STATUS_ORDER: Record<ClientStatus, number> = {
-  Lead: 0,
-  Contactado: 1,
-  Negociación: 2,
-  Cerrado: 3,
-};
+import {
+  applyClientFilters,
+  applyClientSort,
+  normalizeClientNotes,
+  normalizeClientOpportunities,
+  paginateClients,
+} from './client-repository.helpers';
 
 @Injectable()
 export class LocalStorageClientAdapter implements ClientRepository {
@@ -59,70 +57,6 @@ export class LocalStorageClientAdapter implements ClientRepository {
     }
   }
 
-  private applyFilters(clients: Client[], filters?: ClientFilterDto): Client[] {
-    if (!filters) {
-      return clients;
-    }
-
-    const search = filters.search?.trim().toLowerCase();
-    const company = filters.company?.trim().toLowerCase();
-    const statuses = filters.status?.length ? new Set(filters.status) : null;
-    const sources = filters.source?.length ? new Set(filters.source) : null;
-
-    return clients.filter((client) => {
-      if (
-        search &&
-        !(
-          client.name.toLowerCase().includes(search) ||
-          client.email.toLowerCase().includes(search) ||
-          client.company.toLowerCase().includes(search) ||
-          client.phone.toLowerCase().includes(search)
-        )
-      ) {
-        return false;
-      }
-
-      if (statuses && !statuses.has(client.status)) {
-        return false;
-      }
-
-      if (sources && !sources.has(client.source)) {
-        return false;
-      }
-
-      if (company && !client.company.toLowerCase().includes(company)) {
-        return false;
-      }
-
-      return true;
-    });
-  }
-
-  private applySort(clients: Client[], filters?: ClientFilterDto): Client[] {
-    if (!filters?.sortBy) {
-      return clients;
-    }
-
-    const direction = filters.sortDirection === 'desc' ? -1 : 1;
-    const sorted = [...clients];
-
-    sorted.sort((a, b) => {
-      if (filters.sortBy === 'name') {
-        return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }) * direction;
-      }
-
-      if (filters.sortBy === 'status') {
-        return (STATUS_ORDER[a.status] - STATUS_ORDER[b.status]) * direction;
-      }
-
-      const dateA = Date.parse(a.createdAt) || 0;
-      const dateB = Date.parse(b.createdAt) || 0;
-      return (dateA - dateB) * direction;
-    });
-
-    return sorted;
-  }
-
   async findById(id: string): Promise<Client> {
     await this.delay();
     const client = this.getData().find((client) => client.id === id);
@@ -140,30 +74,9 @@ export class LocalStorageClientAdapter implements ClientRepository {
 
   async findAll(filters?: ClientFilterDto): Promise<PaginatedResult<Client>> {
     await this.delay();
-    const filtered = this.applyFilters(this.getData(), filters);
-    const sorted = this.applySort(filtered, filters);
-    const total = sorted.length;
-
-    const hasPagination = filters?.page !== undefined || filters?.limit !== undefined;
-    const limit =
-      filters?.limit !== undefined && filters.limit > 0
-        ? Math.floor(filters.limit)
-        : hasPagination
-          ? 10
-          : total;
-    const totalPages = limit > 0 ? Math.ceil(total / limit) : 0;
-    const page = filters?.page !== undefined && filters.page > 0 ? Math.floor(filters.page) : 1;
-
-    const start = (page - 1) * limit;
-    const items = limit > 0 ? sorted.slice(start, start + limit) : [];
-
-    return {
-      items,
-      total,
-      page,
-      limit,
-      totalPages,
-    };
+    const filtered = applyClientFilters(this.getData(), filters);
+    const sorted = applyClientSort(filtered, filters);
+    return paginateClients(sorted, filters);
   }
 
   async exists(id: string): Promise<boolean> {
@@ -173,33 +86,7 @@ export class LocalStorageClientAdapter implements ClientRepository {
 
   async count(filters?: ClientFilterDto): Promise<number> {
     await this.delay();
-    return this.applyFilters(this.getData(), filters).length;
-  }
-
-  private normalizeNotes(notes?: CreateClientNoteDto[]): ClientNote[] {
-    if (!notes) {
-      return [];
-    }
-
-    const now = new Date().toISOString();
-    return notes.map((note) => ({
-      ...note,
-      id: note.id ?? crypto.randomUUID(),
-      createdAt: note.createdAt ?? now,
-    }));
-  }
-
-  private normalizeOpportunities(
-    opportunities?: CreateClientOpportunityDto[],
-  ): ClientOpportunity[] | undefined {
-    if (!opportunities) {
-      return undefined;
-    }
-
-    return opportunities.map((opp) => ({
-      ...opp,
-      id: opp.id ?? crypto.randomUUID(),
-    }));
+    return applyClientFilters(this.getData(), filters).length;
   }
 
   async create(data: CreateClientDto): Promise<Client> {
@@ -209,8 +96,8 @@ export class LocalStorageClientAdapter implements ClientRepository {
       ...data,
       id: crypto.randomUUID(),
       createdAt: data.createdAt || new Date().toISOString(),
-      notes: this.normalizeNotes(data.notes),
-      opportunities: this.normalizeOpportunities(data.opportunities),
+      notes: normalizeClientNotes(data.notes),
+      opportunities: normalizeClientOpportunities(data.opportunities),
     };
 
     this.setData([...clients, newClient]);
@@ -232,10 +119,10 @@ export class LocalStorageClientAdapter implements ClientRepository {
       ...data,
       id,
       createdAt: existing.createdAt,
-      notes: data.notes !== undefined ? this.normalizeNotes(data.notes) : existing.notes,
+      notes: data.notes !== undefined ? normalizeClientNotes(data.notes) : existing.notes,
       opportunities:
         data.opportunities !== undefined
-          ? this.normalizeOpportunities(data.opportunities)
+          ? normalizeClientOpportunities(data.opportunities)
           : existing.opportunities,
     };
 
