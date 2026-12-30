@@ -34,7 +34,81 @@
     </div>
   </div>
 
-  <!-- KPI Cards (TODO: conectar con datos reales desde servicio / RxJS) -->
+  @if (state$ | async; as state) { @if (state.loading) {
+  <!-- Loading Skeleton -->
+  <div class="space-y-8 animate-pulse" role="status" aria-label="Cargando resumen del dashboard">
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="h-3.5 w-24 rounded bg-slate-800"></div>
+          <div class="size-9 rounded-lg bg-slate-800"></div>
+        </div>
+        <div class="h-8 w-16 rounded bg-slate-800"></div>
+        <div class="h-3 w-36 rounded bg-slate-800/70"></div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="h-3.5 w-32 rounded bg-slate-800"></div>
+          <div class="size-9 rounded-lg bg-slate-800"></div>
+        </div>
+        <div class="h-8 w-16 rounded bg-slate-800"></div>
+        <div class="h-3 w-36 rounded bg-slate-800/70"></div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="h-3.5 w-28 rounded bg-slate-800"></div>
+          <div class="size-9 rounded-lg bg-slate-800"></div>
+        </div>
+        <div class="h-8 w-16 rounded bg-slate-800"></div>
+        <div class="h-3 w-36 rounded bg-slate-800/70"></div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div class="h-3.5 w-20 rounded bg-slate-800"></div>
+          <div class="size-9 rounded-lg bg-slate-800"></div>
+        </div>
+        <div class="h-8 w-16 rounded bg-slate-800"></div>
+        <div class="h-3 w-32 rounded bg-slate-800/70"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-5">
+        <div class="h-5 w-40 rounded bg-slate-800"></div>
+        <div class="space-y-4">
+          <div class="h-8 rounded bg-slate-800/70"></div>
+          <div class="h-8 rounded bg-slate-800/70"></div>
+          <div class="h-8 rounded bg-slate-800/70"></div>
+          <div class="h-8 rounded bg-slate-800/70"></div>
+        </div>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+        <div class="h-5 w-36 rounded bg-slate-800"></div>
+        <div class="h-12 rounded bg-slate-800/70"></div>
+        <div class="h-12 rounded bg-slate-800/70"></div>
+        <div class="h-12 rounded bg-slate-800/70"></div>
+        <div class="h-12 rounded bg-slate-800/70"></div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-800 bg-slate-900/70 p-6 space-y-4">
+      <div class="h-5 w-40 rounded bg-slate-800"></div>
+      <div class="h-10 rounded bg-slate-800/70"></div>
+      <div class="h-10 rounded bg-slate-800/70"></div>
+      <div class="h-10 rounded bg-slate-800/70"></div>
+    </div>
+  </div>
+  } @else if (state.error || !state.data) {
+  <!-- Error State -->
+  <div class="rounded-xl border border-rose-500/30 bg-rose-500/5 p-10 text-center space-y-3">
+    <h2 class="text-lg font-semibold text-white">No se pudo cargar el resumen</h2>
+    <p class="text-sm text-slate-400">
+      Ocurrió un error al consultar los datos del almacenamiento activo.
+    </p>
+  </div>
+  } @else { @let summary = state.data;
+
+  <!-- KPI Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
     <article class="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
       <div class="flex items-center justify-between">
@@ -58,10 +132,10 @@
           </svg>
         </span>
       </div>
-      <p class="mt-3 text-3xl font-bold text-white">128</p>
+      <p class="mt-3 text-3xl font-bold text-white">{{ summary.totalClients }}</p>
       <p class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
-        <span>+12%</span>
-        <span class="text-slate-500">respecto al mes anterior</span>
+        <span>+{{ summary.recentClientsCount }}</span>
+        <span class="text-slate-500">en los últimos 30 días</span>
       </p>
     </article>
 
@@ -87,9 +161,12 @@
           </svg>
         </span>
       </div>
-      <p class="mt-3 text-3xl font-bold text-white">42</p>
+      <p class="mt-3 text-3xl font-bold text-white">{{ summary.activeOpportunitiesCount }}</p>
       <p class="mt-2 text-xs text-slate-400">
-        Valor estimado: <span class="font-semibold text-slate-200">$84,500</span>
+        Valor estimado:
+        <span class="font-semibold text-slate-200">
+          {{ summary.activePipelineValue | currency: 'USD' : 'symbol' : '1.0-0' }}
+        </span>
       </p>
     </article>
 
@@ -115,9 +192,12 @@
           </svg>
         </span>
       </div>
-      <p class="mt-3 text-3xl font-bold text-white">18</p>
+      <p class="mt-3 text-3xl font-bold text-white">{{ summary.negotiationCount }}</p>
       <p class="mt-2 text-xs text-slate-400">
-        Pipeline activo: <span class="font-semibold text-slate-200">$36,200</span>
+        Pipeline activo:
+        <span class="font-semibold text-slate-200">
+          {{ summary.negotiationValue | currency: 'USD' : 'symbol' : '1.0-0' }}
+        </span>
       </p>
     </article>
 
@@ -143,15 +223,15 @@
           </svg>
         </span>
       </div>
-      <p class="mt-3 text-3xl font-bold text-white">24</p>
+      <p class="mt-3 text-3xl font-bold text-white">{{ summary.closedCount }}</p>
       <p class="mt-2 text-xs text-emerald-400 flex items-center gap-1">
-        <span>32%</span>
+        <span>{{ summary.conversionRate }}%</span>
         <span class="text-slate-500">tasa de conversión</span>
       </p>
     </article>
   </div>
 
-  <!-- Pipeline by Status + Recent Activity -->
+  <!-- Pipeline by Status + Top Opportunities -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
     <!-- Pipeline Breakdown -->
     <div class="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/70 p-6">
@@ -162,81 +242,33 @@
             Distribución actual de clientes y valor por etapa
           </p>
         </div>
-        <span class="text-xs text-slate-500">4 etapas</span>
+        <span class="text-xs text-slate-500">{{ summary.pipeline.length }} etapas</span>
       </div>
 
       <div class="space-y-5">
-        <!-- Lead -->
+        @for (stage of summary.pipeline; track stage.status) {
         <div class="space-y-2">
           <div class="flex items-center justify-between text-sm">
             <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-500/15 text-sky-400 ring-1 ring-inset ring-sky-500/30"
-              >
-                Lead
+              <app-status-badge [status]="stage.status" />
+              <span class="text-slate-400 text-xs">
+                {{ stage.count }} {{ stage.count === 1 ? 'cliente' : 'clientes' }}
               </span>
-              <span class="text-slate-400 text-xs">48 clientes</span>
             </div>
-            <span class="font-medium text-slate-200">$19,800 · 38%</span>
+            <span class="font-medium text-slate-200">
+              {{ stage.value | currency: 'USD' : 'symbol' : '1.0-0' }} ·
+              {{ stage.percentage }}%
+            </span>
           </div>
           <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full w-[38%] rounded-full bg-sky-500"></div>
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              [class]="stageBarColor[stage.status]"
+              [style.width.%]="stage.percentage"
+            ></div>
           </div>
         </div>
-
-        <!-- Contactado -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-sm">
-            <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30"
-              >
-                Contactado
-              </span>
-              <span class="text-slate-400 text-xs">38 clientes</span>
-            </div>
-            <span class="font-medium text-slate-200">$28,500 · 30%</span>
-          </div>
-          <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full w-[30%] rounded-full bg-amber-500"></div>
-          </div>
-        </div>
-
-        <!-- Negociación -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-sm">
-            <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-400 ring-1 ring-inset ring-violet-500/30"
-              >
-                Negociación
-              </span>
-              <span class="text-slate-400 text-xs">18 clientes</span>
-            </div>
-            <span class="font-medium text-slate-200">$36,200 · 14%</span>
-          </div>
-          <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full w-[14%] rounded-full bg-violet-500"></div>
-          </div>
-        </div>
-
-        <!-- Cerrado -->
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-sm">
-            <div class="flex items-center gap-2.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30"
-              >
-                Cerrado
-              </span>
-              <span class="text-slate-400 text-xs">24 clientes</span>
-            </div>
-            <span class="font-medium text-slate-200">$64,000 · 18%</span>
-          </div>
-          <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full w-[18%] rounded-full bg-emerald-500"></div>
-          </div>
-        </div>
+        }
       </div>
     </div>
 
@@ -256,69 +288,31 @@
         </div>
 
         <ul class="divide-y divide-slate-800/80">
-          <li class="py-3 first:pt-0 flex items-center justify-between gap-3">
+          @for (opp of summary.topOpportunities; track opp.id) {
+          <li class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
             <div class="min-w-0">
               <a
-                routerLink="/clients/1"
+                [routerLink]="['/clients', opp.clientId]"
                 class="text-sm font-medium text-slate-200 hover:text-indigo-400 truncate block"
               >
-                Ana Torres · NovaTech
+                {{ opp.clientName }} · {{ opp.company }}
               </a>
-              <p class="text-xs text-slate-500 mt-0.5">Plan Enterprise anual</p>
+              <p class="text-xs text-slate-500 mt-0.5 truncate">{{ opp.title }}</p>
             </div>
             <div class="text-right shrink-0">
-              <p class="text-sm font-semibold text-white">$12,500</p>
-              <span class="text-[11px] text-violet-400">Negociación</span>
+              <p class="text-sm font-semibold text-white">
+                {{ opp.value | currency: 'USD' : 'symbol' : '1.0-0' }}
+              </p>
+              <span class="text-[11px]" [class]="stageTextColor[opp.status]">
+                {{ opp.status }}
+              </span>
             </div>
           </li>
-
-          <li class="py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <a
-                routerLink="/clients/2"
-                class="text-sm font-medium text-slate-200 hover:text-indigo-400 truncate block"
-              >
-                Carlos Méndez · DataPulse
-              </a>
-              <p class="text-xs text-slate-500 mt-0.5">Migración CRM + Soporte</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-semibold text-white">$8,400</p>
-              <span class="text-[11px] text-amber-400">Contactado</span>
-            </div>
+          } @empty {
+          <li class="py-8 text-center text-sm text-slate-400">
+            No hay oportunidades registradas todavía.
           </li>
-
-          <li class="py-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <a
-                routerLink="/clients/3"
-                class="text-sm font-medium text-slate-200 hover:text-indigo-400 truncate block"
-              >
-                Sofía Ramírez · CloudBit
-              </a>
-              <p class="text-xs text-slate-500 mt-0.5">Licencias equipo ventas</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-semibold text-white">$6,200</p>
-              <span class="text-[11px] text-emerald-400">Cerrado</span>
-            </div>
-          </li>
-
-          <li class="py-3 last:pb-0 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <a
-                routerLink="/clients/4"
-                class="text-sm font-medium text-slate-200 hover:text-indigo-400 truncate block"
-              >
-                Diego Vargas · FinCore
-              </a>
-              <p class="text-xs text-slate-500 mt-0.5">Consultoría inicial</p>
-            </div>
-            <div class="text-right shrink-0">
-              <p class="text-sm font-semibold text-white">$4,900</p>
-              <span class="text-[11px] text-sky-400">Lead</span>
-            </div>
-          </li>
+          }
         </ul>
       </div>
     </div>
@@ -342,72 +336,46 @@
           class="bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800"
         >
           <tr>
-            <th class="px-6 py-3 font-medium">Cliente</th>
-            <th class="px-6 py-3 font-medium">Empresa</th>
-            <th class="px-6 py-3 font-medium">Estado</th>
-            <th class="px-6 py-3 font-medium">Valor</th>
-            <th class="px-6 py-3 font-medium text-right">Fecha</th>
+            <th class="px-6 py-3 font-medium" scope="col">Cliente</th>
+            <th class="px-6 py-3 font-medium" scope="col">Empresa</th>
+            <th class="px-6 py-3 font-medium" scope="col">Estado</th>
+            <th class="px-6 py-3 font-medium" scope="col">Valor</th>
+            <th class="px-6 py-3 font-medium text-right" scope="col">Fecha</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-800/80">
+          @for (client of summary.recentClients; track client.id) {
           <tr class="hover:bg-slate-800/40 transition-colors">
             <td class="px-6 py-3.5">
-              <a routerLink="/clients/1" class="font-medium text-slate-100 hover:text-indigo-400"
-                >Ana Torres</a
+              <a
+                [routerLink]="['/clients', client.id]"
+                class="font-medium text-slate-100 hover:text-indigo-400"
               >
-              <p class="text-xs text-slate-500">ana.torres&#64;novatech.io</p>
+                {{ client.name }}
+              </a>
+              <p class="text-xs text-slate-500">{{ client.email }}</p>
             </td>
-            <td class="px-6 py-3.5 text-slate-300">NovaTech</td>
+            <td class="px-6 py-3.5 text-slate-300">{{ client.company }}</td>
             <td class="px-6 py-3.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-violet-500/15 text-violet-400 ring-1 ring-inset ring-violet-500/30"
-              >
-                Negociación
-              </span>
+              <app-status-badge [status]="client.status" />
             </td>
-            <td class="px-6 py-3.5 font-medium text-slate-200">$12,500</td>
-            <td class="px-6 py-3.5 text-right text-slate-400 text-xs">20 Dic 2026</td>
+            <td class="px-6 py-3.5 font-medium text-slate-200">
+              {{ getClientValue(client) | currency: 'USD' : 'symbol' : '1.0-0' }}
+            </td>
+            <td class="px-6 py-3.5 text-right text-slate-400 text-xs">
+              {{ client.createdAt | date: 'dd MMM yyyy' }}
+            </td>
           </tr>
-
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="px-6 py-3.5">
-              <a routerLink="/clients/2" class="font-medium text-slate-100 hover:text-indigo-400"
-                >Carlos Méndez</a
-              >
-              <p class="text-xs text-slate-500">carlos&#64;datapulse.co</p>
+          } @empty {
+          <tr>
+            <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-400">
+              Aún no hay clientes registrados en este almacenamiento.
             </td>
-            <td class="px-6 py-3.5 text-slate-300">DataPulse</td>
-            <td class="px-6 py-3.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-400 ring-1 ring-inset ring-amber-500/30"
-              >
-                Contactado
-              </span>
-            </td>
-            <td class="px-6 py-3.5 font-medium text-slate-200">$8,400</td>
-            <td class="px-6 py-3.5 text-right text-slate-400 text-xs">18 Dic 2026</td>
           </tr>
-
-          <tr class="hover:bg-slate-800/40 transition-colors">
-            <td class="px-6 py-3.5">
-              <a routerLink="/clients/3" class="font-medium text-slate-100 hover:text-indigo-400"
-                >Sofía Ramírez</a
-              >
-              <p class="text-xs text-slate-500">sofia&#64;cloudbit.dev</p>
-            </td>
-            <td class="px-6 py-3.5 text-slate-300">CloudBit</td>
-            <td class="px-6 py-3.5">
-              <span
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 ring-1 ring-inset ring-emerald-500/30"
-              >
-                Cerrado
-              </span>
-            </td>
-            <td class="px-6 py-3.5 font-medium text-slate-200">$6,200</td>
-            <td class="px-6 py-3.5 text-right text-slate-400 text-xs">15 Dic 2026</td>
-          </tr>
+          }
         </tbody>
       </table>
     </div>
   </div>
+  } }
 </section>
