@@ -24,6 +24,7 @@ export interface Client {
   email: string;
   phone: string;
   company: string;
+  role?: string;
   status: ClientStatus;
   oportunityValue: string;
   source: ClientSource;

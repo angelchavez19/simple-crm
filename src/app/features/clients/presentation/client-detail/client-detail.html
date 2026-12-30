@@ -164,6 +164,8 @@
             <app-status-badge [status]="client.status" />
           </div>
           <p class="mt-1 text-sm text-slate-400">
+            @if (client.role) {
+            {{ client.role }} · }
             <span class="text-slate-200 font-medium">{{ client.company }}</span>
             · {{ client.email }}
           </p>
