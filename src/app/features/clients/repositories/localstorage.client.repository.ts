@@ -121,15 +121,19 @@ export class LocalStorageClientAdapter implements ClientRepository {
     return sorted;
   }
 
-  async findById(id: string): Promise<Client | null> {
+  async findById(id: string): Promise<Client> {
     await this.delay();
-    return this.getData().find((client) => client.id === id) ?? null;
+    const client = this.getData().find((client) => client.id === id);
+    if (!client) throw new Error('Client not found');
+    return client;
   }
 
-  async findByEmail(email: string): Promise<Client | null> {
+  async findByEmail(email: string): Promise<Client> {
     await this.delay();
     const normalized = email.trim().toLowerCase();
-    return this.getData().find((client) => client.email.toLowerCase() === normalized) ?? null;
+    const client = this.getData().find((client) => client.email.toLowerCase() === normalized);
+    if (!client) throw new Error('Client not found');
+    return client;
   }
 
   async findAll(filters?: ClientFilterDto): Promise<PaginatedResult<Client>> {

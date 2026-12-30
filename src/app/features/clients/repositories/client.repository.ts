@@ -23,8 +23,8 @@ export interface ClientFilterDto {
 }
 
 export interface ClientRepository {
-  findById(id: string): Promise<Client | null>;
-  findByEmail(email: string): Promise<Client | null>;
+  findById(id: string): Promise<Client>;
+  findByEmail(email: string): Promise<Client>;
   findAll(filters?: ClientFilterDto): Promise<PaginatedResult<Client>>;
   exists(id: string): Promise<boolean>;
   count(filters?: ClientFilterDto): Promise<number>;
