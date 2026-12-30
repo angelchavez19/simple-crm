@@ -1,8 +1,28 @@
 import { InjectionToken } from '@angular/core';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
-import type { Client, ClientSource, ClientStatus } from '../models/client.model';
+import type {
+  Client,
+  ClientNote,
+  ClientOpportunity,
+  ClientSource,
+  ClientStatus,
+} from '../models/client.model';
 
-export type CreateClientDto = Omit<Client, 'id'>;
+export type CreateClientNoteDto = Omit<ClientNote, 'id' | 'createdAt'> & {
+  id?: string;
+  createdAt?: string;
+};
+
+export type CreateClientOpportunityDto = Omit<ClientOpportunity, 'id'> & {
+  id?: string;
+};
+
+export type CreateClientDto = Omit<Client, 'id' | 'createdAt' | 'notes' | 'opportunities'> & {
+  createdAt?: string;
+  notes?: CreateClientNoteDto[];
+  opportunities?: CreateClientOpportunityDto[];
+};
+
 export type UpdateClientDTO = Partial<CreateClientDto>;
 
 export type ClientSortBy = 'name' | 'date' | 'status';

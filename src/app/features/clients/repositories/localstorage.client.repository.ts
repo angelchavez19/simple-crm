@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { mockClients } from '@/app/mocks/mock-clients';
 import type { PaginatedResult } from '@/app/shared/types/paginated-result';
-import type { Client, ClientStatus } from '../models/client.model';
+import type { Client, ClientNote, ClientOpportunity, ClientStatus } from '../models/client.model';
 import type {
   ClientFilterDto,
   ClientRepository,
   CreateClientDto,
+  CreateClientNoteDto,
+  CreateClientOpportunityDto,
   UpdateClientDTO,
 } from './client.repository';
 
@@ -174,6 +176,32 @@ export class LocalStorageClientAdapter implements ClientRepository {
     return this.applyFilters(this.getData(), filters).length;
   }
 
+  private normalizeNotes(notes?: CreateClientNoteDto[]): ClientNote[] {
+    if (!notes) {
+      return [];
+    }
+
+    const now = new Date().toISOString();
+    return notes.map((note) => ({
+      ...note,
+      id: note.id ?? crypto.randomUUID(),
+      createdAt: note.createdAt ?? now,
+    }));
+  }
+
+  private normalizeOpportunities(
+    opportunities?: CreateClientOpportunityDto[],
+  ): ClientOpportunity[] | undefined {
+    if (!opportunities) {
+      return undefined;
+    }
+
+    return opportunities.map((opp) => ({
+      ...opp,
+      id: opp.id ?? crypto.randomUUID(),
+    }));
+  }
+
   async create(data: CreateClientDto): Promise<Client> {
     await this.delay();
     const clients = this.getData();
@@ -181,7 +209,8 @@ export class LocalStorageClientAdapter implements ClientRepository {
       ...data,
       id: crypto.randomUUID(),
       createdAt: data.createdAt || new Date().toISOString(),
-      notes: data.notes ?? [],
+      notes: this.normalizeNotes(data.notes),
+      opportunities: this.normalizeOpportunities(data.opportunities),
     };
 
     this.setData([...clients, newClient]);
@@ -197,10 +226,17 @@ export class LocalStorageClientAdapter implements ClientRepository {
       throw new Error(`Client with id "${id}" not found`);
     }
 
+    const existing = clients[index];
     const updatedClient: Client = {
-      ...clients[index],
+      ...existing,
       ...data,
       id,
+      createdAt: existing.createdAt,
+      notes: data.notes !== undefined ? this.normalizeNotes(data.notes) : existing.notes,
+      opportunities:
+        data.opportunities !== undefined
+          ? this.normalizeOpportunities(data.opportunities)
+          : existing.opportunities,
     };
 
     const nextClients = [...clients];
